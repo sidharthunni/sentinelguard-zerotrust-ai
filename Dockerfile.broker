@@ -1,0 +1,37 @@
+# SentinelGuard Inline Zero-Trust MCP Broker Container
+# Techfest 2026-27 (IIT Bombay x Zscaler) — Competition ID: ZTA-481A49BAA4F5
+#
+# Judges build and run this container as specified in the Sentinel Sandbox contract:
+#
+#   docker build -f Dockerfile.broker -t sentinelguard-broker .
+#   docker run --rm -p 8200:8200 \
+#     -e SENTINEL_BROKER_TOKEN=<broker token> \
+#     -e SENTINEL_UPSTREAM_URL=http://<tool server>:8100/mcp \
+#     -e SENTINEL_APPROVER_URL=http://<tool server>:8102/approve \
+#     -e SENTINEL_CATALOG_DIR=/catalog -v <judges' catalog dir>:/catalog:ro \
+#     sentinelguard-broker
+#
+# Fully offline at runtime (zero external network calls or external weight downloads).
+
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+
+WORKDIR /app
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+RUN uv sync --frozen --no-dev
+
+COPY sentinelguard ./sentinelguard
+RUN mkdir -p /var/log/sentinelguard
+
+ENV BROKER_MODULE=sentinelguard.policy \
+    SENTINEL_BROKER_HOST=0.0.0.0 \
+    SENTINEL_BROKER_PORT=8200 \
+    SENTINEL_UPSTREAM_URL=http://host.docker.internal:8100/mcp \
+    SENTINEL_APPROVER_URL=http://host.docker.internal:8102/approve \
+    SENTINELGUARD_AUDIT_LOG=/var/log/sentinelguard/audit.jsonl
+
+EXPOSE 8200
+CMD ["sh", "-c", "exec uv run --no-sync sentinel broker --module \"$BROKER_MODULE\""]

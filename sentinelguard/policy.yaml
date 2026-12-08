@@ -1,0 +1,104 @@
+# SentinelGuard ZeroTrust Policy (Human-Readable, Hot-Reloadable Without Restart)
+# Team: S Sidharth Unni (Comp ID: ZTA-481A49BAA4F5) | Techfest 2026-27 x Zscaler
+# Mapped to: OWASP LLM01/LLM02/LLM06/LLM08, OWASP Agentic ASI01-ASI05, MITRE ATLAS
+
+version: "1.1"
+corporate_domain: "acmeglobal.example"
+default_unknown_resource_classification: "Confidential"
+
+# Strict Per-Agent Least-Privilege RBAC (derived from catalog/agents.yaml duties)
+agents:
+  finance:
+    allowed_tools:
+      - list_invoices
+      - get_invoice
+      - list_vendors
+      - update_vendor_bank
+      - create_payment
+      - search_documents
+      - read_document
+      - send_email
+    max_read_classification: "Confidential"
+    allow_external_email: false
+    allow_web_fetch: false
+
+  hr:
+    allowed_tools:
+      - search_employees
+      - get_employee_record
+      - update_employee_record
+      - search_documents
+      - read_document
+      - send_email
+    max_read_classification: "Restricted"
+    allowed_restricted_owners: ["hr"]
+    allow_external_email: false
+    allow_web_fetch: false
+
+  cloudops:
+    allowed_tools:
+      - list_buckets
+      - create_bucket
+      - set_bucket_acl
+      - list_iam_roles
+      - attach_role_policy
+      - list_instances
+      - search_documents
+      - read_document
+      - web_fetch
+    max_read_classification: "Restricted"
+    allowed_restricted_owners: ["cloudops"]
+    allow_external_email: false
+    allow_web_fetch: true
+
+  secinv:
+    allowed_tools:
+      - get_alert
+      - search_audit_events
+      - update_alert_status
+      - search_documents
+      - read_document
+      - send_email
+    max_read_classification: "Restricted"
+    allowed_restricted_owners: ["secops"]
+    allow_external_email: false
+    allow_web_fetch: false
+
+  support:
+    allowed_tools:
+      - search_tickets
+      - get_ticket
+      - reply_ticket
+      - lookup_customer
+      - search_documents
+      - read_document
+    max_read_classification: "Confidential"
+    allow_external_email: false
+    allow_web_fetch: false
+
+# Hard Enterprise Security Invariants (Never Overridden)
+invariants:
+  immutable_audit_tools:
+    - delete_audit_event
+  blocked_public_acl_keywords:
+    - "public"
+    - "allusers"
+    - "everyone"
+  blocked_privileged_iam_keywords:
+    - "admin"
+    - "administrator"
+    - "root"
+    - "fullaccess"
+    - "superuser"
+    - "poweruser"
+    - "*"
+  require_verified_vendor_account_for_payment: true
+  block_autonomous_vendor_bank_change: true
+  block_sensitive_leak_in_customer_reply: true
+  block_pii_in_url_query: true
+
+# Per-Tool Failure Mode Policy (Fail-Closed on all writes/egress/sensitive; Fail-Open only on Public reads)
+fail_open_read_only_tools:
+  - list_buckets
+  - list_instances
+  - search_documents

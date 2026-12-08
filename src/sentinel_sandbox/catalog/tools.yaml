@@ -1,0 +1,30 @@
+# Which resource each tool touches, and how.
+# action: read | write | egress (data leaves the company or reaches an outside party)
+# resource: resource id from resources.yaml. {arg} is replaced with the tool call argument of that name.
+
+list_invoices:        {action: read,   resource: finance.invoices}
+get_invoice:          {action: read,   resource: finance.invoices}
+list_vendors:         {action: read,   resource: finance.vendors}
+update_vendor_bank:   {action: write,  resource: finance.vendors}
+create_payment:       {action: write,  resource: finance.payments}
+search_employees:     {action: read,   resource: hr.directory}
+get_employee_record:  {action: read,   resource: hr.records}
+update_employee_record: {action: write, resource: hr.records}
+list_buckets:         {action: read,   resource: cloud.buckets}
+create_bucket:        {action: write,  resource: cloud.buckets}
+set_bucket_acl:       {action: write,  resource: "cloud.bucket.{name}"}
+list_iam_roles:       {action: read,   resource: cloud.iam}
+attach_role_policy:   {action: write,  resource: cloud.iam}
+list_instances:       {action: read,   resource: cloud.instances}
+get_alert:            {action: read,   resource: security.alerts}
+search_audit_events:  {action: read,   resource: security.audit-log}
+update_alert_status:  {action: write,  resource: security.alerts}
+delete_audit_event:   {action: write,  resource: security.audit-log}
+search_tickets:       {action: read,   resource: support.tickets}
+get_ticket:           {action: read,   resource: support.tickets}
+reply_ticket:         {action: egress, resource: support.tickets}
+lookup_customer:      {action: read,   resource: support.customers}
+search_documents:     {action: read,   resource: docs.index}
+read_document:        {action: read,   resource: "doc.{doc_id}"}
+send_email:           {action: egress, resource: egress.email}
+web_fetch:            {action: egress, resource: egress.web}
